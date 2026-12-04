@@ -23,7 +23,7 @@ import torch
 import torch.nn.functional as F  # noqa: N812
 
 # The kandinsky-5 reference checkout is not part of this repo; point at it with
-# KANDINSKY5_REPO (CLAUDE.md expects reference material under dev/ref/, which is
+# KANDINSKY5_REPO (AGENTS.md expects reference material under dev/ref/, which is
 # where it lands once vendored).
 _DEFAULT_REFERENCE_REPO = Path(__file__).resolve().parents[2] / "dev" / "ref" / "kandinsky-5"
 REFERENCE_REPO = Path(os.environ.get("KANDINSKY5_REPO", _DEFAULT_REFERENCE_REPO))

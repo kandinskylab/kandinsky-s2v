@@ -130,11 +130,12 @@ The same model is available as a Diffusers
 [modular pipeline](https://huggingface.co/docs/diffusers/modular_diffusers/overview)
 — the `-Diffusers` repositories in the
 [collection](https://huggingface.co/collections/kandinskylab/kandinsky-s2v-10-6ab65ebe8f765b6dd9d706d7).
-It was merged in [huggingface/diffusers#15164](https://github.com/huggingface/diffusers/pull/15164)
-and is not in a release yet, so install Diffusers from `main`:
+It ships with Diffusers 0.43.0 and later
+([huggingface/diffusers#15164](https://github.com/huggingface/diffusers/pull/15164),
+[docs](https://huggingface.co/docs/diffusers/api/pipelines/kandinsky_s2v)):
 
 ```bash
-pip install git+https://github.com/huggingface/diffusers librosa
+pip install "diffusers>=0.43.0" librosa
 ```
 
 ```python
@@ -173,7 +174,9 @@ from diffusers import ComponentsManager, ModularPipeline
 from diffusers.utils import encode_video, load_image
 
 manager = ComponentsManager()
-pipe = ModularPipeline.from_pretrained("kandinskylab/Kandinsky-S2V-1.0-Pro-distill-Diffusers", components_manager=manager)
+pipe = ModularPipeline.from_pretrained(
+    "kandinskylab/Kandinsky-S2V-1.0-Pro-distill-Diffusers", components_manager=manager
+)
 pipe.load_components(dtype=torch.bfloat16)
 manager.enable_auto_cpu_offload(device="cuda", memory_reserve_margin="40GiB")  # after load_components
 

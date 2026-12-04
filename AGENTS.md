@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to coding agents working with code in this repository.
 
 ## Project goal
 
@@ -238,11 +238,12 @@ Three things are shaped by the framework and look odd without the reason:
 A Diffusers checkpoint names its pipeline and blocks in
 `modular_model_index.json` (`_class_name`, `_blocks_class_name`), so
 `ModularPipeline.from_pretrained` picks base or distilled from the checkpoint
-alone. The classes are not in a released Diffusers version yet, so
-`from_pretrained` resolves them only against a Diffusers tree that contains the
-port; [dev/bench/load_diffusers_bundle.py](dev/bench/load_diffusers_bundle.py)
-builds the pipeline from a bundle with the port's own classes instead, which
-works with stock Diffusers.
+alone. The classes ship with Diffusers 0.43.0 and later, so `from_pretrained`
+resolves them against any such install, but it loads the released classes, not
+the ones in this repository;
+[dev/bench/load_diffusers_bundle.py](dev/bench/load_diffusers_bundle.py) builds
+the pipeline from a bundle with the port's own classes instead, which is how to
+check a change to the port before it reaches Diffusers.
 
 [dev/diffusers_tests/](dev/diffusers_tests/) holds the Diffusers-side tests in
 Diffusers form (relative imports into its test suite); they run inside a
@@ -260,11 +261,14 @@ Lite and Lite distilled run fully on an 80 GB GPU (56.8 GiB peak). Pro does
 not: beside the 7B Omni encoder, the VAE decode of a chunk has nowhere to go.
 Offload through a `ComponentsManager`, and two things matter:
 
-- The default `AutoOffloadStrategy` is not enough — it moves models aside only
- when the next one's weights do not fit, so the VAE stays resident before the
- decode that needs the room. Pass an `offload_strategy` that returns every
- resident hook (one model on the GPU at a time): `lambda hooks, **_: hooks`.
- This brings Pro distilled to a 45.9 GiB peak.
+- The default `AutoOffloadStrategy` with its default 3 GB margin is not enough —
+ it moves models aside only when the next one's weights plus the margin do not
+ fit, so the transformer stays resident through the VAE decode (~33 GiB at
+ 512x768), which then runs out of memory. Two settings work:
+ `memory_reserve_margin="40GiB"`, which the README and the Diffusers docs use
+ (50.4 GiB peak on Pro distilled), or an `offload_strategy` that returns every
+ resident hook, one model on the GPU at a time: `lambda hooks, **_: hooks`
+ (45.9 GiB peak; the dev/bench scripts use it).
 - Enable the offload *after* `load_components`: adding a component re-enables
  it with the default strategy, silently dropping the one passed earlier.
 
@@ -299,4 +303,6 @@ pipeline's autocast region runs it in bf16.
 - One prompt, one video per call: no batching, no `num_images_per_prompt`.
 - No fp16 inference: casting the whole model bypasses the fp32 normalisations
  (see "Dtypes").
-- Only Diffusers is ported; vLLM, SGLang and ComfyUI are not.
+- Ported to Diffusers (upstream since 0.43.0) and to ComfyUI
+ ([dev/comfyui/](dev/comfyui/), distilled checkpoints only); not to vLLM or
+ SGLang.

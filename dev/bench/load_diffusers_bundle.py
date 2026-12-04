@@ -1,10 +1,11 @@
 """Load a Diffusers bundle built by `build_diffusers_bundle.py`, and optionally generate.
 
 `ModularPipeline.from_pretrained` resolves the class names in
-`modular_model_index.json` against the installed `diffusers` package, which does
-not know about this port yet. This script does the same resolution but looks in
-the port first — the pipeline, the blocks and the components — so the bundle can
-be used, and checked, before the port is injected into a Diffusers install.
+`modular_model_index.json` against the installed `diffusers` package, so it loads
+the released classes (Diffusers 0.43.0 and later), not the ones in this
+repository. This script does the same resolution but looks in the port first —
+the pipeline, the blocks and the components — so a change to the port can be
+used, and checked, before it reaches a Diffusers release.
 
     PYTHONPATH=src CUDA_VISIBLE_DEVICES=0 .venv/bin/python \\
         dev/bench/load_diffusers_bundle.py --bundle /path/to/...-Diffusers \\
